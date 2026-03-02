@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ddunbara</title>
+
+<style>
+body {
+    margin: 0;
+    background: #111;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+#topbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    font-size: 18px;
+}
+
+#container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+}
+
+#capybara {
+    width: 280px;
+    cursor: pointer;
+}
+
+#hammer {
+    position: absolute;
+    width: 130px;
+    top: 150px;
+    transition: transform 0.1s ease;
+}
+
+.hit {
+    transform: translateY(80px);
+}
+button {
+    padding: 8px 15px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+    <div id="score">Score: 0</div>
+    <button onclick="goCollection()">Collection</button>
+</div>
+
+<div id="container">
+    <img src="hammer.png" id="hammer">
+    <img src="capybara_default.png" id="capybara">
+    <div id="globalScore" style="margin-top:20px; font-size:14px; opacity:0.7;"></div>
+</div>
+
+<script>
+let score = parseInt(localStorage.getItem("score")) || 0;
+let equipped = localStorage.getItem("equippedSkin") || "default";
+
+const scoreDisplay = document.getElementById("score");
+const capybara = document.getElementById("capybara");
+const hammer = document.getElementById("hammer");
+
+scoreDisplay.innerText = "Score: " + score;
+
+// 적용된 스킨 반영
+if (equipped === "hat") {
+    capybara.src = "capybara_hat.png";
+}
+
+capybara.addEventListener("click", () => {
+    score++;
+    scoreDisplay.innerText = "Score: " + score;
+    localStorage.setItem("score", score);
+
+    // 100점 되면 스킨 해금
+    if (score >= 100) {
+        localStorage.setItem("hatUnlocked", "true");
+    }
+
+    hammer.classList.add("hit");
+    setTimeout(() => hammer.classList.remove("hit"), 100);
+});
+
+// 가짜 글로벌 점수
+const base = 1000000;
+const startTime = new Date("2024-01-01").getTime();
+
+function updateGlobal() {
+    const now = Date.now();
+    const seconds = Math.floor((now - startTime) / 1000);
+    const randomOffset = Math.floor(Math.random() * 20);
+    const globalScore = base + seconds * 3 + randomOffset;
+    document.getElementById("globalScore").innerText =
+        "Global: " + globalScore.toLocaleString();
+}
+
+setInterval(updateGlobal, 1000);
+updateGlobal();
+
+function goCollection() {
+    window.location.href = "collection.html";
+}
+</script>
+
+</body>
+</html>
